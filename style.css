@@ -584,19 +584,44 @@ main, .navbar, .site-footer,
 
 /* --------------------- Navbar --------------------- */
 
-[data-theme="light"] .navbar {
-    background: rgba(200, 200, 208, 0.7);
-    backdrop-filter: blur(10px);
+/* --- Sur le ciel : comme en mode sombre --- */
+[data-theme="light"] .navbar a:hover    { color: #a855f7; }
+[data-theme="light"] .nav-links .active { color: #a855f7; }
+
+/* --- Sur la lune --- */
+[data-theme="light"] .navbar.on-surface { background: rgba(200,200,208,0.75); }
+[data-theme="light"] .theme-toggle-mobile-btn,
+[data-theme="light"] .theme-toggle-mobile-btn i { color: white; }
+
+@media (min-width: 769px) {
+    [data-theme="light"] .navbar.on-surface a,
+    [data-theme="light"] .navbar.on-surface .theme-toggle { color: #1a1a2e; }
+    [data-theme="light"] .navbar.on-surface .nav-links a.active,
+    [data-theme="light"] .navbar.on-surface a:hover { color: #4c1d95; }
 }
 
-[data-theme="light"] .navbar a:hover     { color: #7c3aed; }
-[data-theme="light"] .nav-links .active  { color: #a855f7; }
-[data-theme="light"] .menu-toggle span   { background: #1a1a2e; }
-[data-theme="light"] .theme-toggle-mobile-btn { color: white !important; }
-[data-theme="light"] .theme-toggle-mobile-btn i { color: white !important; }
+/* --- Menu mobile (fond sombre, croix blanche) --- */
+[data-theme="light"] .navbar.on-surface .menu-toggle:not(.open) span { background: #1a1a2e; }
 
 @media (max-width: 768px) {
     [data-theme="light"] .nav-links { background-color: rgba(7,7,26,0.97); }
+}
+
+/* --------------------- Textes sur le fond --------------------- */
+/* Foncés sur la lune, clairs sur le ciel (.on-sky posé par theme.js) */
+
+[data-theme="light"] :is(main h1, .hero-h1, .hero-desc, .subtitle, .back-link, .heading-tag) {
+    transition: color 0.25s;
+}
+
+[data-theme="light"] :is(main h1, main h2, .hero-h1, .subtitle, .hero-desc, .planet-label, .profile-name, .profile-bio,
+    .actor-facts dd, .group-title, .last-updated, .privacy-section p, .privacy-section li, .back-link) {
+    color: #1a1a2e !important;
+}
+
+[data-theme="light"] :is(main h1, main h2, .hero-h1, .subtitle, .hero-desc, .planet-label, .profile-name, .profile-bio,
+    .actor-facts dd, .group-title, .last-updated, .privacy-section p, .privacy-section li, .back-link).on-sky {
+    color: white !important;
 }
 
 /* --------------------- Footer --------------------- */
@@ -608,10 +633,6 @@ main, .navbar, .site-footer,
 [data-theme="light"] .footer-links a:hover { color: #7c3aed; }
 [data-theme="light"] .footer-sep       { color: #707070; }
 
-/* --------------------- Bouton retour --------------------- */
-
-[data-theme="light"] .back-link       { color: #5a5a7a; }
-[data-theme="light"] .back-link:hover { color: #7c3aed; }
 
 /* --------------------- CTA --------------------- */
 
@@ -710,10 +731,16 @@ main, .navbar, .site-footer,
 
 /* --------------------- Accents violets --------------------- */
 
-[data-theme="light"] .section-title  { color: #a855f7 !important; }
-[data-theme="light"] .heading-tag    { color: #a855f7 !important; }
-[data-theme="light"] .inline-link    { color: #a855f7 !important; }
-[data-theme="light"] .service-more   { color: #a855f7 !important; }
+/* Violet foncé sur la lune (lisibilité), violet vif sur le ciel */
+[data-theme="light"] :is(.section-title, .category-title, .heading-tag, .hero-slogan, .inline-link,
+    .service-more, .profile-title, .actor-facts dt) {
+    color: #4c1d95 !important;
+}
+
+[data-theme="light"] :is(.section-title, .category-title, .heading-tag, .hero-slogan, .inline-link,
+    .service-more, .profile-title, .actor-facts dt).on-sky {
+    color: #a855f7 !important;
+}
 
 /* --------------------- Boutons --------------------- */
 
@@ -737,12 +764,22 @@ main, .navbar, .site-footer,
 [data-theme="light"] .lang-item *,
 [data-theme="light"] .award-item *,
 [data-theme="light"] .card :not(.card-lang):not(.badge-formation):not(.badge-pro):not(.badge-autre):not(.badge-current):not(.btn-download):not(.btn-download *),
-[data-theme="light"] .project-card :not(.card-lang):not(.btn-download):not(.btn-download *),
+[data-theme="light"] .project-card :not(.card-lang):not(.btn-download):not(.btn-download *):not(.project-link):not(.btn-video),
 [data-theme="light"] .cta-contact :not(.btn-cta):not(.btn-cta *),
-[data-theme="light"] .form-card :not(.btn-submit):not(.btn-submit *),
+[data-theme="light"] .form-card :not(.btn-submit):not(.btn-submit *):not(.msg):not(.msg *),
 [data-theme="light"] .profile-card :not(.skill-tag):not(.interest-tag):not(.badge-formation):not(.badge-pro):not(.badge-autre):not(.badge-current) {
     color: #1a1a2e !important;
 }
+
+/* --------------------- Liens et boutons des projets --------------------- */
+
+[data-theme="light"] .project-link,
+[data-theme="light"] .btn-video { color: #4c1d95 !important; }
+
+/* --------------------- Messages du formulaire --------------------- */
+
+[data-theme="light"] .msg.success { color: #14532d; }
+[data-theme="light"] .msg.error   { color: #991b1b; }
 
 /* --------------------- Contraste texte muted --------------------- */
 

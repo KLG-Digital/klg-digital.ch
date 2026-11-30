@@ -89,6 +89,30 @@
     });
   }
 
+  // --------------------- Position de la surface ---------------------
+  // Hauteur à l'écran du bord de la lune à l'abscisse x (utilisée par theme.js)
+
+  // La lune monte plus vite que la page : le texte passe du ciel à la surface
+  const SPEED = 3;
+  let customHorizon = null; // position au chargement, fixée par theme.js
+
+  const baseHorizon = H => customHorizon ?? (H < 800 ? H * 0.20 : H * 0.25);
+  const horizonAt   = (H, scrollY) => Math.max(-H, baseHorizon(H) - scrollY * SPEED);
+
+  window.setMoonHorizon = function (y) {
+    customHorizon = y;
+    draw(window.scrollY);
+  };
+
+  window.moonSurfaceY = function (x) {
+    const H       = window.innerHeight;
+    const horizon = horizonAt(H, window.scrollY);
+    const drop    = H * 0.05;
+    const t       = Math.min(Math.max(x / window.innerWidth, 0), 1);
+    const edge    = (1 - t) ** 3 + t ** 3;
+    return edge * (horizon + drop) + (1 - edge) * (horizon - drop * 0.2);
+  };
+
   // --------------------- Dessin du canvas ---------------------
 
   function draw(scrollY) {
@@ -96,11 +120,7 @@
     const H = canvas.height = window.innerHeight;
 
     // --- Horizon adaptatif ---
-    const baseHorizon = H < 800
-      ? H * 0.20   // petits écrans (mobile)
-      : H * 0.25;  // grands écrans
-    window._moonHorizonY = baseHorizon;
-    const horizonY  = Math.max(-H, baseHorizon - scrollY * 1.5);
+    const horizonY  = horizonAt(H, scrollY);
     const curveDrop = H * 0.05;
 
     // --- Fond noir ---
@@ -221,8 +241,14 @@
     requestAnimationFrame(loop);
   }
 
+  // --- Mobile : la barre d'adresse change la hauteur, le décor reste le même ---
+  let lastWidth = window.innerWidth;
+
   window.addEventListener('resize', () => {
-    generateData();
+    if (window.innerWidth !== lastWidth) {
+      lastWidth = window.innerWidth;
+      generateData();
+    }
     draw(window.scrollY);
   }, { passive: true });
 

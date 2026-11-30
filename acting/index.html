@@ -73,6 +73,7 @@
     }
 
     /* --------------------- PROFIL ACTEUR --------------------- */
+    /* --- Portrait et fiche --- */
     .actor-hero {
       display: grid;
       grid-template-columns: 220px 1fr;
@@ -105,6 +106,7 @@
 
     .portfolio-section { margin-bottom: 56px; }
 
+    /* --- Message si aucun projet --- */
     .empty-state {
       border: 1px dashed rgba(168,85,247,0.3);
       border-radius: 16px;
@@ -117,12 +119,16 @@
 
     /* --------------------- GRILLE PROJETS --------------------- */
     .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
+    /* --- Carte (une ligne par projet) --- */
     .project-card {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      align-items: center;
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(168,85,247,0.2);
       border-radius: 20px;
@@ -135,8 +141,12 @@
       transform: translateY(-4px);
     }
 
+    /* --- Miniature --- */
     .project-thumb {
+      position: relative;
       width: 100%;
+      align-self: stretch;
+      min-height: 146px;
       aspect-ratio: 16/9;
       background: rgba(168,85,247,0.05);
       display: flex;
@@ -146,21 +156,70 @@
       color: rgba(168,85,247,0.3);
     }
 
-    .project-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .project-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .project-link { display: inline-block; margin-top: 10px; font-size: 0.82em; color: #a855f7; }
 
+    /* --- Texte --- */
     .project-body { padding: 18px 22px; }
     .project-name { font-size: 0.95em; font-weight: 700; color: white; margin-bottom: 4px; }
     .project-meta { font-size: 0.75em; color: #6b6b8a; margin-bottom: 8px; }
     .project-desc { font-size: 0.82em; color: #9d9db5; line-height: 1.6; }
 
+    /* --------------------- GROUPES & VIDÉO --------------------- */
+    /* --- Titre de groupe --- */
+    .group-title { font-size: 0.95em; margin: 0 0 16px; color: white; }
+    #projects .projects-grid { margin-bottom: 32px; }
+
+    .actor-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .actor-hero [hidden] { display: none; }
+
+    /* --- Boutons --- */
+    .btn-video {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 12px 0 0;
+      padding: 10px 18px;
+      background: rgba(168,85,247,0.12);
+      border: 1px solid rgba(168,85,247,0.45);
+      border-radius: 10px;
+      color: #a855f7;
+      font: inherit;
+      font-size: 0.85em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .actor-actions .btn-video { margin: 0; }
+    .btn-video:hover { background: rgba(168,85,247,0.22); }
+
+    /* --- Fenêtre vidéo --- */
+    .video-modal {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: min(900px, 94vw);
+      padding: 16px;
+      background: #0f0f2a;
+      border: 1px solid rgba(168,85,247,0.4);
+      border-radius: 16px;
+      color: white;
+    }
+
+    .video-modal::backdrop { background: rgba(0,0,0,0.8); }
+    .video-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .video-close { background: none; border: none; color: white; font-size: 1.6em; cursor: pointer; padding: 0 6px; }
+    .video-frame iframe, .video-frame video { display: block; width: 100%; aspect-ratio: 16/9; border: 0; }
+
     /* --------------------- RESPONSIVE --------------------- */
     @media (max-width: 600px) {
       main { padding: 48px 16px 80px; }
-      .projects-grid { grid-template-columns: 1fr; }
+      .project-card { grid-template-columns: 1fr; }
+      .project-thumb { align-self: start; min-height: 0; }
       .actor-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
       .actor-portrait { max-width: 220px; }
       .actor-facts { text-align: left; }
+      .actor-actions { justify-content: center; }
       .cta-contact { flex-direction: column; align-items: flex-start; }
     }
 
@@ -172,6 +231,8 @@
 
     [data-theme="light"] .actor-facts dd,
     [data-theme="light"] .empty-state { color: #1a1a2e; }
+
+    [data-theme="light"] .group-title { color: #1a1a2e; }
 
     [data-theme="light"] .cta-contact {
       background: rgba(255,255,255,0.4);
@@ -212,18 +273,22 @@
         <p class="subtitle">Acteur en devenir, entre comédie et performance. Passionné par le 7ème art et ouvert aux castings, courts métrages et projets créatifs.</p>
         <dl class="actor-facts">
           <dt>Base</dt><dd>Chablais vaudois, Suisse romande</dd>
+          <dt>Formation</dt><dd>The Art of Gueguel : prépro (2026–2027, en cours), cours découverte (2025–2026)</dd>
           <dt>Registre</dt><dd>Comédie, performance</dd>
           <dt>Langues</dt><dd>Français, portugais (bilingue), anglais et allemand (B1), espagnol (A1)</dd>
           <dt>Atouts</dt><dd>Écriture, montage vidéo, natation, musculation</dd>
         </dl>
-        <a href="../contact/?categorie=Acting" class="btn-cta">Proposer un rôle →</a>
+        <div class="actor-actions">
+          <button type="button" class="btn-video" id="demo-reel" hidden><i class="fa-solid fa-play"></i> Ma bande démo</button>
+          <a href="../contact/?categorie=Acting" class="btn-cta">Proposer un rôle →</a>
+        </div>
       </div>
     </div>
 
     <!-- --- Projets (remplis par la liste PROJECTS ci-dessous) --- -->
     <section class="portfolio-section">
       <h2 class="section-title">Projets &amp; participations</h2>
-      <div class="projects-grid" id="projects"></div>
+      <div id="projects"></div>
       <p class="empty-state" id="projects-empty">Les premiers projets arrivent. Vous préparez un tournage, une scène ou un casting ? Écrivez-moi.</p>
     </section>
 
@@ -232,17 +297,62 @@
       <a href="../contact/?categorie=Acting" class="btn-cta">Me contacter →</a>
     </div>
   </main>
+
+  <!-- --- Fenêtre vidéo --- -->
+  <dialog class="video-modal" id="video-modal" aria-labelledby="video-title">
+    <div class="video-bar">
+      <strong id="video-title"></strong>
+      <button type="button" class="video-close" aria-label="Fermer la vidéo">×</button>
+    </div>
+    <div class="video-frame"></div>
+  </dialog>
   <!-- ================================================= -->
 
 
   <!-- ======================== PROJETS ======================== -->
   <script>
-    // Ajouter un projet = ajouter une ligne ici. Exemple :
-    // { title: 'Titre', role: 'Rôle', year: '2026', desc: 'Courte description',
-    //   image: '../images/acting/photo.jpg', link: 'https://…' },
-    const PROJECTS = [];
+    // --------------------- Bande démo ---------------------
+    // Lien YouTube / Vimeo, ou chemin vers un .mp4.
+    // Tant que c'est vide, le bouton reste caché.
+    const DEMO_REEL = '';
 
-    const grid = document.getElementById('projects');
+    // --------------------- Projets ---------------------
+    // Un projet = un bloc, dans n'importe quel ordre.
+    //   type  : 'long', 'court', 'serie', 'theatre' ou 'pub'
+    //   date  : 'AAAA' ou 'AAAA-MM' (sortie, sinon début) — seule l'année s'affiche
+    //   Facultatif : role, technique, realisation, statut, desc, image, video, link
+    const PROJECTS = [
+      {
+        type: 'court',
+        title: 'La Scène',
+        date: '2026-11',
+        realisation: 'Nils Martenet',
+        desc: 'Aux côtés d’Alessandra De Carlo. Réalisé pendant le cours découverte d’acting à The Art of Gueguel, ce court métrage fait partie du film collectif « Le Bruit des Vies ».',
+        image: '../images/acting/la-scene.jpg',
+        video: 'https://www.youtube.com/watch?v=vjGAeojwaJw',
+        link: 'https://youtu.be/grK8wmNG17g',
+        linkLabel: 'Voir le film collectif →',
+      },
+      {
+        type: 'court',
+        title: 'Ça foire !',
+        date: '2026-10',
+        role: 'Le Vaudois',
+        technique: 'Montage vidéo et son',
+        statut: 'Version retravaillée à venir',
+        desc: 'Court métrage proposé au concours de courts métrages de la Foire du Valais.',
+        video: '',
+      },
+    ];
+
+    const TYPES = {
+      long: 'Longs métrages',
+      court: 'Courts métrages',
+      serie: 'Séries & TV',
+      theatre: 'Théâtre',
+      pub: 'Publicités & clips',
+    };
+
     const el = (tag, cls, text) => {
       const node = document.createElement(tag);
       if (cls) node.className = cls;
@@ -250,7 +360,51 @@
       return node;
     };
 
-    PROJECTS.forEach(p => {
+    // --------------------- Fenêtre vidéo ---------------------
+    const modal = document.getElementById('video-modal');
+    const frame = modal.querySelector('.video-frame');
+
+    function openVideo(url, title) {
+      const youtube = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+      const vimeo = url.match(/vimeo\.com\/(\d+)/);
+      let player;
+      if (youtube || vimeo) {
+        player = el('iframe');
+        player.src = youtube
+          ? `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1`
+          : `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1&dnt=1`;
+        player.allow = 'autoplay; fullscreen; picture-in-picture';
+        player.title = title;
+      } else {
+        player = el('video');
+        player.src = url;
+        player.controls = true;
+        player.autoplay = true;
+      }
+      document.getElementById('video-title').textContent = title;
+      frame.replaceChildren(player);
+      modal.showModal();
+    }
+
+    // Vider la fenêtre à la fermeture arrête la lecture
+    modal.addEventListener('close', () => frame.replaceChildren());
+    modal.querySelector('.video-close').addEventListener('click', () => modal.close());
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+    const videoButton = (label, url, title) => {
+      const button = el('button', 'btn-video', label);
+      button.type = 'button';
+      button.addEventListener('click', () => openVideo(url, title));
+      return button;
+    };
+
+    const demo = document.getElementById('demo-reel');
+    demo.hidden = !DEMO_REEL;
+    demo.addEventListener('click', () => openVideo(DEMO_REEL, 'Bande démo'));
+
+    // --------------------- Cartes ---------------------
+    // Groupées par type, le plus récent en premier
+    function projectCard(p) {
       const card  = el('article', 'project-card');
       const thumb = el('div', 'project-thumb');
       if (p.image) {
@@ -265,18 +419,30 @@
       const body = el('div', 'project-body');
       body.append(
         el('div', 'project-name', p.title),
-        el('div', 'project-meta', [p.role, p.year].filter(Boolean).join(' · ')),
-        el('p', 'project-desc', p.desc)
+        el('div', 'project-meta', [p.date.slice(0, 4), p.statut].filter(Boolean).join(' · '))
       );
+      [['Rôle', p.role], ['Technique', p.technique], ['Réalisation', p.realisation]]
+        .filter(([, value]) => value)
+        .forEach(([label, value]) => body.append(el('p', 'project-desc', `${label} : ${value}`)));
+      if (p.desc) body.append(el('p', 'project-desc', p.desc));
+      if (p.video) body.append(videoButton('▶ Voir la vidéo', p.video, p.title));
       if (p.link) {
-        const a = el('a', 'project-link', 'Voir le projet →');
+        const a = el('a', 'project-link', p.linkLabel || 'Voir le projet →');
         a.href = p.link;
         a.target = '_blank';
         a.rel = 'noopener';
         body.append(a);
       }
       card.append(thumb, body);
-      grid.append(card);
+      return card;
+    }
+
+    Object.entries(TYPES).forEach(([type, label]) => {
+      const items = PROJECTS.filter(p => p.type === type).sort((a, b) => b.date.localeCompare(a.date));
+      if (!items.length) return;
+      const grid = el('div', 'projects-grid');
+      grid.append(...items.map(projectCard));
+      document.getElementById('projects').append(el('h3', 'group-title', label), grid);
     });
 
     document.getElementById('projects-empty').hidden = PROJECTS.length > 0;

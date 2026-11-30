@@ -7,13 +7,20 @@
 
   const STORAGE_KEY = 'klg-theme';
 
+  // --------------------- Stockage ---------------------
+  // Le navigateur peut bloquer localStorage
+
+  function readTheme() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+  }
+
   // --------------------- Thème préféré ---------------------
 
   function getPreferredTheme() {
     // 404 toujours en mode sombre
     const forced = document.documentElement.dataset.forceTheme;
     if (forced) return forced;
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readTheme();
     if (saved) return saved;
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
@@ -22,17 +29,40 @@
     document.documentElement.setAttribute('data-theme', theme);
   }
 
-  // Mémorisé uniquement quand le visiteur choisit lui-même
+  // --- Mémorisé uniquement quand le visiteur choisit lui-même ---
   function chooseTheme(theme) {
-    localStorage.setItem(STORAGE_KEY, theme);
+    try { localStorage.setItem(STORAGE_KEY, theme); } catch {}
     applyTheme(theme);
+  }
+
+  // --------------------- Rechargement ---------------------
+  // Le formulaire de contact est conservé pendant le changement de thème
+
+  const FORM_KEY = 'klg-form';
+  const FIELDS   = '#contactForm input:not([type=hidden]):not([type=checkbox]), #contactForm select, #contactForm textarea';
+
+  function reloadPage() {
+    try {
+      const values = {};
+      document.querySelectorAll(FIELDS).forEach(f => { values[f.id] = f.value; });
+      if (Object.keys(values).length) sessionStorage.setItem(FORM_KEY, JSON.stringify(values));
+    } catch {}
+    location.reload();
+  }
+
+  function restoreForm() {
+    try {
+      const values = JSON.parse(sessionStorage.getItem(FORM_KEY));
+      sessionStorage.removeItem(FORM_KEY);
+      document.querySelectorAll(FIELDS).forEach(f => { if (values && values[f.id]) f.value = values[f.id]; });
+    } catch {}
   }
 
   // --------------------- Bouton thème ---------------------
 
   function injectToggleButton() {
     const navbar = document.querySelector('.navbar');
-    if (!navbar) return;
+    if (!navbar || document.documentElement.dataset.forceTheme) return;
 
     const theme = getPreferredTheme();
 
@@ -47,7 +77,7 @@
     btn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
       chooseTheme(current === 'dark' ? 'light' : 'dark');
-      location.reload();
+      reloadPage();
     });
 
     const navLinks = navbar.querySelector('.nav-links');
@@ -72,7 +102,7 @@
       mobileBtn.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme') || 'dark';
         chooseTheme(current === 'dark' ? 'light' : 'dark');
-        location.reload();
+        reloadPage();
       });
 
       li.appendChild(mobileBtn);
@@ -80,114 +110,94 @@
     }
   }
 
-  // --------------------- Scroll navbar (mode clair) ---------------------
+  // --------------------- Scroll (mode clair) ---------------------
+  // Le script pose seulement des classes, les couleurs sont dans style.css
+  //   .on-surface : la navbar est sur la lune
+  //   .on-sky     : le texte est encore sur le ciel noir
 
-  function initNavScroll() {
-    if (getPreferredTheme() !== 'light') return;
+  // Textes posés directement sur le fond (les cartes ont leur propre fond)
+  const BARE_TEXT = [
+    'main h1', 'main h2', '.back-link', '.heading-tag', '.subtitle', '.section-title', '.category-title',
+    '.hero-slogan', '.hero-h1', '.hero-desc', '.planet-label', '.profile-name', '.profile-title', '.profile-bio',
+    '.actor-facts dt', '.actor-facts dd', '.group-title', '.last-updated',
+    '.privacy-section p', '.privacy-section li', '.inline-link',
+  ].join(', ');
 
-    const navbar   = document.querySelector('.navbar');
-    const navLinks = document.querySelectorAll('.nav-links a, .navbar .logo');
-    if (!navbar || !navLinks.length) return;
+  function initLightScroll() {
+    const navbar = document.querySelector('.navbar');
+    if (!navbar || typeof window.moonSurfaceY !== 'function') return;
 
-    // --- Calcul de l'horizon ---
-    function getHorizonY() {
-      const H    = window.innerHeight;
-      const base = H < 800 ? H * 0.20 : H * 0.25;
-      return Math.max(-H, base - window.scrollY * 1.5);
-    }
+    const logo  = navbar.querySelector('.logo-img');
+    const texts = document.querySelectorAll(BARE_TEXT);
+    const range = document.createRange();
 
-    // --- Mise à jour des couleurs selon la position ---
-    function updateNavColor() {
-      const scrollY  = window.scrollY;
-      const horizonY = getHorizonY();
-      const navH     = navbar.offsetHeight;
-      const onSurface = (scrollY + navH) > horizonY;
-
-      const textColor = onSurface ? '#1a1a2e' : 'white';
-      const navBg     = onSurface
-        ? 'rgba(200,200,208,0.75)'
-        : 'rgba(7,7,26,0.7)';
-
-      navbar.style.background     = navBg;
-      navbar.style.backdropFilter = 'blur(10px)';
-
-      // Liens — sur mobile toujours blanc (menu fond sombre)
-      const isMobile = window.innerWidth <= 768;
-      navLinks.forEach(a => {
-        if (a.classList && a.classList.contains('active')) return;
-        a.style.color = isMobile ? 'white' : textColor;
-      });
-
-      // Hamburger
-      document.querySelectorAll('.menu-toggle span')
-        .forEach(s => { s.style.background = textColor; });
-
-      // Bouton thème
-      const btn = document.querySelector('.theme-toggle');
-      if (btn) btn.style.color = textColor;
-
-      // Logo
-      const logoImg = document.querySelector('.logo-img');
-      if (logoImg) {
-        const depth = window.location.pathname.split('/').filter(Boolean).length;
-        const base  = depth >= 1 ? '../images/' : 'images/';
-        logoImg.src   = onSurface
-          ? base + 'KLG-Digital-noir.png'
-          : base + 'KLG-Digital-blanc.png';
+    function update() {
+      // --- Navbar ---
+      const onSurface = navbar.offsetHeight / 2 > window.moonSurfaceY(window.innerWidth / 2);
+      navbar.classList.toggle('on-surface', onSurface);
+      if (logo) {
+        const file = onSurface ? 'KLG-Digital-noir.png' : 'KLG-Digital-blanc.png';
+        const src  = logo.getAttribute('src').replace(/KLG-Digital-(noir|blanc)\.png/, file);
+        if (src !== logo.getAttribute('src')) logo.setAttribute('src', src);
       }
 
-      // Titres et textes
-      document.querySelectorAll('h1, h2, .subtitle, .profile-name, .profile-bio, .timeline-title, .timeline-desc, .service-name, .service-desc, .card-title, .card-desc, .cta-text, .cta-sub, .award-title, .lang-name, .skill-group-title, .hero-h1, .hero-desc, .profile-title, .last-updated, .privacy-section p, .privacy-section li, .privacy-section h2').forEach(el => {
-        if (el.closest('.planet') || el.closest('.heading-tag')) return;
-        const rect    = el.getBoundingClientRect();
-        const elMid   = rect.top + rect.height / 2;
-        const onLunar = elMid > horizonY;
-        el.style.color = onLunar ? '#1a1a2e' : 'white';
-      });
-
-      // Icônes FA
-      document.querySelectorAll('.fa-solid, .fa-regular, .fa-brands').forEach(el => {
-        if (el.closest('.planet') || el.closest('.heading-tag')) return;
-        const rect    = el.getBoundingClientRect();
-        const elMid   = rect.top + rect.height / 2;
-        const onLunar = elMid > horizonY;
-        el.style.color = onLunar ? '#1a1a2e' : 'white';
+      // --- Textes : position réelle des lettres, courbe de la lune comprise ---
+      texts.forEach(el => {
+        range.selectNodeContents(el);
+        const rect = range.getBoundingClientRect();
+        const x    = rect.left + rect.width / 2;
+        const y    = rect.top + rect.height / 2;
+        el.classList.toggle('on-sky', y < window.moonSurfaceY(x));
       });
     }
 
-    // --- Forcer icônes en noir au chargement ---
-    // Exclure : icônes dans .planet (blanches) et .heading-tag (violettes)
-    document.querySelectorAll('.fa-solid, .fa-regular, .fa-brands').forEach(el => {
-      if (el.closest('.planet') || el.closest('.heading-tag')) return;
-      el.style.color = '#1a1a2e';
-    });
+    // --- Au chargement, l'en-tête de la page est au-dessus de l'horizon ---
+    // Fins possibles de l'en-tête : on garde la plus basse qui tient à l'écran.
+    // Sur mobile, la coupure se fait ainsi entre deux blocs, pas dans un texte.
+    const BREAKS = [
+      'main h1', '.hero-desc', 'main .subtitle', '.last-updated',
+      '.actor-hero', '.actor-facts', '.profile-hero', '.profile-title',
+    ].join(', ');
 
-    // --- Labels planètes en noir ---
-    document.querySelectorAll('.planet-label').forEach(el => {
-      el.style.color = '#1a1a2e';
-    });
+    let spaced = null; // élément dont la marge a été agrandie
 
-    // --- Padding main ---
-    function adjustMainPadding() {
-      const main = document.querySelector('main');
-      const nav  = document.querySelector('.navbar');
-      if (!main || !nav) return;
-      const navH     = nav.offsetHeight;
-      const isMobile = window.innerWidth <= 768;
-      // Horizon à ~20% de la hauteur d'écran
-      // On veut que le contenu commence juste avant l'horizon
-      const H        = window.innerHeight;
-      const horizonY = H < 800 ? H * 0.20 : H * 0.25;
-      const target   = Math.max(horizonY - navH - 24, 4);
-      main.style.paddingTop = target + 'px';
+    function placeHorizon() {
+      if (spaced) spaced.style.marginBottom = '';
+      spaced = null;
+
+      const H = window.innerHeight;
+      let end = null;
+      let bottom = 0;
+      document.querySelectorAll(BREAKS).forEach(el => {
+        const y = el.getBoundingClientRect().bottom + window.scrollY;
+        if (!end || (y > bottom && y <= H * 0.82)) { end = el; bottom = y; }
+      });
+      if (!end) return;
+
+      // 1% de H compense la courbe, 20px de marge
+      const horizon = bottom + H * 0.01 + 20;
+      window.setMoonHorizon(horizon);
+
+      // --- La suite de la page commence nettement sous l'horizon ---
+      // Pas sur l'accueil, qui tient sur un seul écran
+      if (end.closest('main')) {
+        end.style.marginBottom = Math.round(horizon - bottom + H * 0.02 + 44) + 'px';
+        spaced = end;
+      }
     }
 
-    adjustMainPadding();
-    window.addEventListener('resize', adjustMainPadding, { passive: true });
+    let lastWidth = window.innerWidth;
+    const refresh = () => { placeHorizon(); update(); };
 
-    updateNavColor();
-    window.addEventListener('scroll', updateNavColor, { passive: true });
-    window.addEventListener('resize', updateNavColor, { passive: true });
+    refresh();
+    window.addEventListener('scroll', update, { passive: true });
+    // La barre d'adresse mobile ne change que la hauteur : l'horizon reste en place
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWidth) return update();
+      lastWidth = window.innerWidth;
+      refresh();
+    }, { passive: true });
+    window.addEventListener('load', refresh);
   }
 
   // --------------------- Point d'entrée ---------------------
@@ -197,16 +207,15 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     injectToggleButton();
-    if (theme === 'light') {
-      initNavScroll();
-    }
+    restoreForm();
+    if (theme === 'light') initLightScroll();
   });
 
   // --- Changement système sans override manuel ---
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
+    if (!readTheme() && !document.documentElement.dataset.forceTheme) {
       applyTheme(e.matches ? 'light' : 'dark');
-      location.reload();
+      reloadPage();
     }
   });
 

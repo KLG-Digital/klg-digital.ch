@@ -322,6 +322,7 @@ function renderServicesGrid(targetId, category) {
 
   // --- Accordion listeners ---
   grid.querySelectorAll(".service-card").forEach(card => {
+    // --- Ouverture au clic et au clavier ---
     const toggle = () => card.setAttribute("aria-expanded", card.classList.toggle("open"));
     card.addEventListener("click", toggle);
     card.addEventListener("keydown", e => {
