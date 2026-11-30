@@ -291,7 +291,7 @@ function renderServiceCard(service) {
     .join("");
 
   return `
-    <div class="service-card">
+    <div class="service-card" role="button" tabindex="0" aria-expanded="false">
       <div class="service-header">
         <span class="service-icon"><i class="${service.icon}"></i></span>
         <span class="service-price ${service.priceClass}">${service.price}</span>
@@ -322,7 +322,13 @@ function renderServicesGrid(targetId, category) {
 
   // --- Accordion listeners ---
   grid.querySelectorAll(".service-card").forEach(card => {
-    card.addEventListener("click", () => card.classList.toggle("open"));
+    const toggle = () => card.setAttribute("aria-expanded", card.classList.toggle("open"));
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      toggle();
+    });
   });
 }
 

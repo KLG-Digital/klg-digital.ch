@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-force-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <base href="/">
+  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 — KLG Digital</title>
   <meta name="description" content="Page introuvable — KLG Digital">
@@ -12,9 +14,8 @@
 
   <!-- ======================== FAVICON ======================== -->
   <script>
-    // Forcer mode sombre sur 404 — override localStorage
+    // 404 toujours en mode sombre, sans modifier la préférence enregistrée
     document.documentElement.setAttribute('data-theme', 'dark');
-    localStorage.setItem('klg-theme', 'dark');
   </script>
   <!-- ================================================= -->
 

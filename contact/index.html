@@ -6,7 +6,16 @@
   <title>Contact — KLG Digital | Chablais, Vaud</title>
   <meta name="description" content="Contactez Kevin Lemos Graça pour un projet IT, vidéo, photo ou acting. Basé dans le Chablais vaudois, réponse sous 48h.">
   <meta name="author" content="Kevin Lemos Graça">
-  <link rel="icon" type="image/png" href="../images/KLG-Digital-blanc.png">
+  <link rel="canonical" href="https://klg-digital.ch/contact/">
+  <meta property="og:title" content="Contact — KLG Digital | Chablais, Vaud">
+  <meta property="og:description" content="Contactez Kevin Lemos Graça pour un projet IT, vidéo, photo ou acting. Basé dans le Chablais vaudois, réponse sous 48h.">
+  <meta property="og:url" content="https://klg-digital.ch/contact/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_CH">
+  <meta property="og:image" content="https://klg-digital.ch/images/partage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" type="image/png" href="../images/KLG-Digital-noir.png">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -241,9 +250,9 @@
 
   <!-- ======================== CONTENU PRINCIPAL ======================== -->
   <main>
-    <p class="heading-tag">✦ Parlons de ton projet</p>
+    <p class="heading-tag">✦ Parlons de votre projet</p>
     <h1>Me contacter</h1>
-    <p class="subtitle">Un souci ? Me voici. Remplis le formulaire et je te réponds sous 48h.</p>
+    <p class="subtitle">Un souci ? Me voici. Remplissez le formulaire et je vous réponds sous 48h.</p>
 
     <!-- Carte formulaire -->
     <div class="form-card">
@@ -296,7 +305,7 @@
         <!-- Description -->
         <div class="form-group">
           <label for="description">Description du projet</label>
-          <textarea id="description" name="message" placeholder="Décris ton projet, tes besoins, ton budget approximatif…" required></textarea>
+          <textarea id="description" name="message" placeholder="Décrivez votre projet, vos besoins, votre budget approximatif…" required></textarea>
         </div>
 
         <button type="submit" class="btn-submit" id="submitBtn">Envoyer le message →</button>
@@ -305,12 +314,12 @@
 
       <!-- Message succès -->
       <div class="msg" id="successMsg">
-        ✦ Message envoyé ! Je te réponds sous 48h.
+        ✦ Message envoyé ! Je vous réponds sous 48h.
       </div>
 
       <!-- Message erreur -->
       <div class="msg" id="errorMsg">
-        Une erreur est survenue. Réessaie ou contacte-moi directement par mail.
+        Une erreur est survenue. Réessayez ou écrivez-moi à <a href="mailto:kevin@klg-digital.ch" style="color:inherit;text-decoration:underline">kevin@klg-digital.ch</a>.
       </div>
     </div>
   </main>
@@ -328,6 +337,11 @@
     const btn        = document.getElementById('submitBtn');
     const successMsg = document.getElementById('successMsg');
     const errorMsg   = document.getElementById('errorMsg');
+
+    // --- Catégorie préremplie via l'URL (?categorie=Acting) ---
+    const wanted = new URLSearchParams(location.search).get('categorie');
+    const select = document.getElementById('categorie');
+    if ([...select.options].some(o => o.value && o.value === wanted)) select.value = wanted;
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

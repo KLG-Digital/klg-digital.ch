@@ -13,10 +13,9 @@
   const root  = depth >= 1 ? '../' : './';
 
   // --------------------- Page courante ---------------------
-  // /it/ → currentPage = 'it'
+  // /it/index.html et /it/ désignent la même page
 
-  const pathParts   = path.split('/').filter(Boolean);
-  const currentPage = pathParts[pathParts.length - 1] || 'index';
+  const normalize = p => p.replace(/index\.html$/, '');
 
   // --------------------- Liens de navigation ---------------------
 
@@ -50,7 +49,7 @@
       </button>
       <ul class="nav-links" role="list">
         ${links.map(link => {
-          const isActive = link.href.includes('/' + currentPage + '/') || link.href.endsWith(currentPage) || link.href.endsWith(currentPage + '/');
+          const isActive = normalize(new URL(link.href, document.baseURI).pathname) === normalize(path);
           return `<li><a href="${link.href}"${isActive ? ' class="active"' : ''}>${link.label}</a></li>`;
         }).join('\n        ')}
       </ul>

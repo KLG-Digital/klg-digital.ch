@@ -18,7 +18,10 @@
     canvas.height = window.innerHeight;
   }
   resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    if (reduceMotion) drawStars();
+  });
 
   // --- Génération des étoiles ---
   const STAR_COUNT = 180;
@@ -33,6 +36,7 @@
   }));
 
   // --- Animation ---
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function drawStars() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     stars.forEach(s => {
@@ -48,7 +52,7 @@
         : `rgba(255, 255, 255, ${s.alpha})`;
       ctx.fill();
     });
-    requestAnimationFrame(drawStars);
+    if (!reduceMotion) requestAnimationFrame(drawStars);
   }
   drawStars();
 

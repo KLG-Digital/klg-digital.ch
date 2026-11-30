@@ -11,7 +11,8 @@
 
   function getPreferredTheme() {
     // 404 toujours en mode sombre
-    if (window.location.pathname.includes('404')) return 'dark';
+    const forced = document.documentElement.dataset.forceTheme;
+    if (forced) return forced;
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return saved;
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -19,33 +20,12 @@
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
+  }
+
+  // Mémorisé uniquement quand le visiteur choisit lui-même
+  function chooseTheme(theme) {
     localStorage.setItem(STORAGE_KEY, theme);
-  }
-
-  // --------------------- Moon canvas ---------------------
-  // Chemin vers moon.js selon la profondeur de la page
-  function moonScriptPath() {
-    const depth = window.location.pathname.split('/').filter(Boolean).length;
-    return depth >= 1 ? '../js/moon.js' : 'js/moon.js';
-  }
-
-  function createMoonCanvas() {
-    let canvas = document.getElementById('starCanvas');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.id = 'starCanvas';
-      document.body.insertAdjacentElement('afterbegin', canvas);
-    }
-
-    const script = document.createElement('script');
-    script.src = moonScriptPath();
-    script.onload = () => {
-      if (typeof window.drawMoonSurface === 'function') {
-        window.drawMoonSurface(canvas);
-        window.addEventListener('resize', () => window.drawMoonSurface(canvas), { passive: true });
-      }
-    };
-    document.head.appendChild(script);
+    applyTheme(theme);
   }
 
   // --------------------- Bouton thème ---------------------
@@ -66,7 +46,7 @@
 
     btn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
-      applyTheme(current === 'dark' ? 'light' : 'dark');
+      chooseTheme(current === 'dark' ? 'light' : 'dark');
       location.reload();
     });
 
@@ -91,7 +71,7 @@
 
       mobileBtn.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme') || 'dark';
-        applyTheme(current === 'dark' ? 'light' : 'dark');
+        chooseTheme(current === 'dark' ? 'light' : 'dark');
         location.reload();
       });
 
@@ -218,7 +198,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     injectToggleButton();
     if (theme === 'light') {
-      createMoonCanvas();
       initNavScroll();
     }
   });

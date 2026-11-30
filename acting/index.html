@@ -4,9 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acting — KLG Digital | Portfolio</title>
-  <meta name="description" content="Portfolio acting de Kevin Lemos Graça — projets et participations dans le domaine du jeu et de la performance.">
+  <meta name="description" content="Portfolio acting de Kevin Lemos Graça, acteur en devenir basé dans le Chablais vaudois — profil, langues, projets et contact casting.">
   <meta name="author" content="Kevin Lemos Graça">
-  <link rel="icon" type="image/png" href="../images/KLG-Digital-blanc.png">
+  <link rel="canonical" href="https://klg-digital.ch/acting/">
+  <meta property="og:title" content="Acting — KLG Digital | Portfolio">
+  <meta property="og:description" content="Portfolio acting de Kevin Lemos Graça, acteur en devenir basé dans le Chablais vaudois — profil, langues, projets et contact casting.">
+  <meta property="og:url" content="https://klg-digital.ch/acting/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_CH">
+  <meta property="og:image" content="https://klg-digital.ch/images/partage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" type="image/png" href="../images/KLG-Digital-noir.png">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -63,17 +72,59 @@
       margin-bottom: 40px;
     }
 
+    /* --------------------- PROFIL ACTEUR --------------------- */
+    .actor-hero {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 40px;
+      align-items: center;
+      margin: 40px 0 56px;
+    }
+
+    .actor-portrait {
+      width: 100%;
+      aspect-ratio: 220 / 306;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 1px solid rgba(168,85,247,0.35);
+      box-shadow: 0 0 40px rgba(168,85,247,0.18);
+    }
+
+    .actor-hero .subtitle { margin: 12px 0 24px; }
+
+    .actor-facts {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 8px 20px;
+      font-size: 0.88em;
+      margin-bottom: 28px;
+    }
+
+    .actor-facts dt { color: #a855f7; }
+    .actor-facts dd { color: #9d9db5; }
+
+    .portfolio-section { margin-bottom: 56px; }
+
+    .empty-state {
+      border: 1px dashed rgba(168,85,247,0.3);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 0.9em;
+      color: #9d9db5;
+      line-height: 1.7;
+    }
+
     /* --------------------- GRILLE PROJETS --------------------- */
     .projects-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 24px;
-      margin-bottom: 64px;
     }
 
     .project-card {
       background: rgba(255,255,255,0.03);
-      border: 1px dashed rgba(168,85,247,0.25);
+      border: 1px solid rgba(168,85,247,0.2);
       border-radius: 20px;
       overflow: hidden;
       transition: border-color 0.3s, transform 0.3s;
@@ -95,6 +146,9 @@
       color: rgba(168,85,247,0.3);
     }
 
+    .project-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .project-link { display: inline-block; margin-top: 10px; font-size: 0.82em; color: #a855f7; }
+
     .project-body { padding: 18px 22px; }
     .project-name { font-size: 0.95em; font-weight: 700; color: white; margin-bottom: 4px; }
     .project-meta { font-size: 0.75em; color: #6b6b8a; margin-bottom: 8px; }
@@ -104,6 +158,9 @@
     @media (max-width: 600px) {
       main { padding: 48px 16px 80px; }
       .projects-grid { grid-template-columns: 1fr; }
+      .actor-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .actor-portrait { max-width: 220px; }
+      .actor-facts { text-align: left; }
       .cta-contact { flex-direction: column; align-items: flex-start; }
     }
 
@@ -112,6 +169,9 @@
       background: rgba(255,255,255,0.6);
       border-color: rgba(124,58,237,0.2);
     }
+
+    [data-theme="light"] .actor-facts dd,
+    [data-theme="light"] .empty-state { color: #1a1a2e; }
 
     [data-theme="light"] .cta-contact {
       background: rgba(255,255,255,0.4);
@@ -142,43 +202,85 @@
   <!-- ======================== CONTENU PRINCIPAL ======================== -->
   <main>
     <a href="../index.html" class="back-link">← Accueil</a>
-    <p class="heading-tag"><i class="fa-solid fa-masks-theater"></i> Spécialité</p>
-    <h1>Acting</h1>
-    <p class="subtitle">Projets, rôles et participations — un aperçu de mon parcours dans le domaine du jeu et de la performance.</p>
+    <p class="heading-tag"><i class="fa-solid fa-masks-theater"></i> Portfolio</p>
 
-    <div class="section-title">Projets &amp; participations</div>
-    <div class="projects-grid">
-      <div class="project-card">
-        <div class="project-thumb"><i class="fa-solid fa-masks-theater"></i></div>
-        <div class="project-body">
-          <div class="project-name">À venir</div>
-          <div class="project-meta">— · —</div>
-          <p class="project-desc">Les projets et participations seront ajoutés prochainement.</p>
-        </div>
-      </div>
-      <div class="project-card">
-        <div class="project-thumb"><i class="fa-solid fa-masks-theater"></i></div>
-        <div class="project-body">
-          <div class="project-name">À venir</div>
-          <div class="project-meta">— · —</div>
-          <p class="project-desc">Les projets et participations seront ajoutés prochainement.</p>
-        </div>
-      </div>
-      <div class="project-card">
-        <div class="project-thumb"><i class="fa-solid fa-masks-theater"></i></div>
-        <div class="project-body">
-          <div class="project-name">À venir</div>
-          <div class="project-meta">— · —</div>
-          <p class="project-desc">Les projets et participations seront ajoutés prochainement.</p>
-        </div>
+    <!-- --- Profil --- -->
+    <div class="actor-hero">
+      <img class="actor-portrait" src="../images/PP-Moi.png" alt="Portrait de Kevin Lemos Graça" width="220" height="306">
+      <div>
+        <h1>Kevin Lemos Graça</h1>
+        <p class="subtitle">Acteur en devenir, entre comédie et performance. Passionné par le 7ème art et ouvert aux castings, courts métrages et projets créatifs.</p>
+        <dl class="actor-facts">
+          <dt>Base</dt><dd>Chablais vaudois, Suisse romande</dd>
+          <dt>Registre</dt><dd>Comédie, performance</dd>
+          <dt>Langues</dt><dd>Français, portugais (bilingue), anglais et allemand (B1), espagnol (A1)</dd>
+          <dt>Atouts</dt><dd>Écriture, montage vidéo, natation, musculation</dd>
+        </dl>
+        <a href="../contact/?categorie=Acting" class="btn-cta">Proposer un rôle →</a>
       </div>
     </div>
+
+    <!-- --- Projets (remplis par la liste PROJECTS ci-dessous) --- -->
+    <section class="portfolio-section">
+      <h2 class="section-title">Projets &amp; participations</h2>
+      <div class="projects-grid" id="projects"></div>
+      <p class="empty-state" id="projects-empty">Les premiers projets arrivent. Vous préparez un tournage, une scène ou un casting ? Écrivez-moi.</p>
+    </section>
 
     <div class="cta-contact">
-      <div><div class="cta-text">Un projet en tête ?</div><div class="cta-sub">Un souci ? Me voici. Je réponds sous 48h.</div></div>
-      <a href="../contact/" class="btn-cta">Me contacter →</a>
+      <div><div class="cta-text">Un casting ou un tournage ?</div><div class="cta-sub">Je réponds sous 48h.</div></div>
+      <a href="../contact/?categorie=Acting" class="btn-cta">Me contacter →</a>
     </div>
   </main>
+  <!-- ================================================= -->
+
+
+  <!-- ======================== PROJETS ======================== -->
+  <script>
+    // Ajouter un projet = ajouter une ligne ici. Exemple :
+    // { title: 'Titre', role: 'Rôle', year: '2026', desc: 'Courte description',
+    //   image: '../images/acting/photo.jpg', link: 'https://…' },
+    const PROJECTS = [];
+
+    const grid = document.getElementById('projects');
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+
+    PROJECTS.forEach(p => {
+      const card  = el('article', 'project-card');
+      const thumb = el('div', 'project-thumb');
+      if (p.image) {
+        const img = el('img');
+        img.src = p.image;
+        img.alt = p.title;
+        img.loading = 'lazy';
+        thumb.append(img);
+      } else {
+        thumb.append(el('i', 'fa-solid fa-masks-theater'));
+      }
+      const body = el('div', 'project-body');
+      body.append(
+        el('div', 'project-name', p.title),
+        el('div', 'project-meta', [p.role, p.year].filter(Boolean).join(' · ')),
+        el('p', 'project-desc', p.desc)
+      );
+      if (p.link) {
+        const a = el('a', 'project-link', 'Voir le projet →');
+        a.href = p.link;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        body.append(a);
+      }
+      card.append(thumb, body);
+      grid.append(card);
+    });
+
+    document.getElementById('projects-empty').hidden = PROJECTS.length > 0;
+  </script>
   <!-- ================================================= -->
 
 
