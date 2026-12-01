@@ -469,6 +469,41 @@ main, .navbar, .site-footer,
 }
 /* ================================================= */
 
+/* ======================== BARRE DE DÉFILEMENT ======================== */
+/* La barre native reste, seul son aspect change */
+
+html {
+    --scroll-track: #07071a;
+    --scroll-from:  #a855f7;
+    --scroll-to:    #4c1d95;
+}
+
+html[data-theme="light"] {
+    --scroll-track: #c8c8d0;
+    --scroll-from:  #8e8ca0;
+    --scroll-to:    #5f5d73;
+}
+
+/* --- Chrome, Edge, Safari --- */
+::-webkit-scrollbar       { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--scroll-track); }
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--scroll-from), var(--scroll-to));
+    border: 3px solid transparent;   /* laisse voir le fond de la barre */
+    background-clip: padding-box;
+    border-radius: 10px;
+    min-height: 48px;
+}
+
+::-webkit-scrollbar-thumb:hover { border-width: 2px; }
+
+/* --- Firefox --- */
+@supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-color: var(--scroll-from) var(--scroll-track); }
+}
+/* ================================================= */
+
 /* ======================== ACCESSIBILITÉ ======================== */
 
 /* Focus visible — contour clavier */

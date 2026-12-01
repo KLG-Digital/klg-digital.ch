@@ -131,7 +131,21 @@
     const texts = document.querySelectorAll(BARE_TEXT);
     const range = document.createRange();
 
+    // --- Fond de la barre de défilement : ciel au-dessus, lune en dessous ---
+    const scrollStyle = document.head.appendChild(document.createElement('style'));
+    let scrollCut = null;
+
+    function paintScrollbar() {
+      const cut = Math.max(Math.round(window.moonSurfaceY(window.innerWidth)), 0);
+      if (cut === scrollCut) return;
+      scrollCut = cut;
+      scrollStyle.textContent =
+        `::-webkit-scrollbar-track { background: linear-gradient(#07071a ${cut}px, #c8c8d0 ${cut}px); }`;
+    }
+
     function update() {
+      paintScrollbar();
+
       // --- Navbar ---
       const onSurface = navbar.offsetHeight / 2 > window.moonSurfaceY(window.innerWidth / 2);
       navbar.classList.toggle('on-surface', onSurface);
