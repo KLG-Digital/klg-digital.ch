@@ -72,6 +72,82 @@
       margin-bottom: 40px;
     }
 
+    /* --------------------- AVANT / APRÈS --------------------- */
+    /* Une réalisation retouchée : les deux images sont superposées */
+    .compare {
+      --pos: 50%;
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(168,85,247,0.3);
+      user-select: none;
+    }
+
+    .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .compare .before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+
+    /* --- Ligne et poignée --- */
+    .compare-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos);
+      width: 2px;
+      background: white;
+      transform: translateX(-1px);
+      pointer-events: none;
+    }
+
+    .compare-line::after {
+      content: '◀ ▶';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: white;
+      color: #4c1d95;
+      font-size: 0.7em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    /* --- Étiquettes --- */
+    .compare-tag {
+      position: absolute;
+      top: 12px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(7,7,26,0.75);
+      color: white;
+      font-size: 0.75em;
+      pointer-events: none;
+    }
+
+    .compare-tag.left  { left: 12px; }
+    .compare-tag.right { right: 12px; }
+    .compare-tag.title { bottom: 12px; left: 12px; }
+    .compare-tag:empty { display: none; }
+
+    /* --- Curseur invisible par-dessus (souris, doigt, clavier) --- */
+    .compare input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    .compare:focus-within { outline: 2px solid #a855f7; outline-offset: 3px; }
+
     /* --------------------- GALERIE --------------------- */
     .gallery-grid {
       display: grid;
@@ -166,7 +242,7 @@
     <div class="services-grid" id="photo-services-grid"></div>
 
     <div class="section-title">Réalisations</div>
-    <div class="gallery-grid">
+    <div class="gallery-grid" id="gallery">
       <div class="gallery-item"><i class="fa-solid fa-camera"></i><span class="gallery-label">À venir</span></div>
       <div class="gallery-item"><i class="fa-solid fa-camera"></i><span class="gallery-label">À venir</span></div>
       <div class="gallery-item"><i class="fa-solid fa-camera"></i><span class="gallery-label">À venir</span></div>
@@ -191,6 +267,38 @@
   <script src="../js/services.js"></script>
   <script>
     renderServicesGrid('photo-services-grid', 'photo');
+
+    // --------------------- Réalisations ---------------------
+    // Une retouche = une ligne, elle prend la place d'une case « À venir ».
+    // Les deux images doivent avoir le même cadrage.
+    // { before: '../images/photo/avant.jpg', after: '../images/photo/apres.jpg', title: 'Portrait' },
+    const COMPARISONS = [];
+
+    const gallery = document.getElementById('gallery');
+
+    const cards = COMPARISONS.map(item => {
+      const box = document.createElement('div');
+      box.className = 'compare';
+      box.innerHTML = `
+        <img class="after" alt="Après retouche" loading="lazy">
+        <img class="before" alt="Avant retouche" loading="lazy">
+        <span class="compare-line"></span>
+        <span class="compare-tag left">Avant</span>
+        <span class="compare-tag right">Après</span>
+        <span class="compare-tag title"></span>
+        <input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après">`;
+
+      box.querySelector('.after').src  = item.after;
+      box.querySelector('.before').src = item.before;
+      box.querySelector('.title').textContent = item.title || '';
+      box.querySelector('input').addEventListener('input', e => {
+        box.style.setProperty('--pos', e.target.value + '%');
+      });
+      return box;
+    });
+
+    [...gallery.children].slice(0, cards.length).forEach(placeholder => placeholder.remove());
+    gallery.prepend(...cards);
   </script>
   <!-- ================================================= -->
 
